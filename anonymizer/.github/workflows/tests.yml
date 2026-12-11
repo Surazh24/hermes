@@ -1,0 +1,40 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  doctor:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Установка
+        shell: bash
+        working-directory: anonymizer
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            powershell -ExecutionPolicy Bypass -File scripts/install.ps1
+          else
+            bash scripts/install.sh
+          fi
+      - name: Проверка окружения
+        shell: bash
+        working-directory: anonymizer
+        run: bash scripts/run.sh doctor
+      - name: Синтаксис и импорты
+        shell: bash
+        working-directory: anonymizer
+        run: |
+          PY="$HERMES_HOME/venvs/pii/bin/python"
+          [ -x "$PY" ] || PY="$HERMES_HOME/venvs/pii/Scripts/python.exe"
+          "$PY" -m compileall -q scripts
