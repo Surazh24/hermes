@@ -1,0 +1,7 @@
+# Локальное обезличивание: только то, что реально нужно
+# python-docx НЕ нужен — .docx разбирается напрямую через zipfile + ElementTree
+natasha>=1.6
+pymorphy2>=0.9.1
+setuptools<81
+# только для PDF
+pymupdf>=1.24
